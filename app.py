@@ -13,7 +13,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Full-screen clean layout (hide Streamlit header/footer/menu)
 st.markdown(
     """
     <style>
@@ -26,17 +25,25 @@ st.markdown(
 )
 
 
-def load_photos_from_folder(folder_name: str = "photos", limit: int = 6) -> dict:
-    """Reads up to 6 image files from ./photos/ and returns base64 data URIs."""
-    photos_dir = Path(__file__).parent / folder_name
-    if not photos_dir.exists() or not photos_dir.is_dir():
-        return {}
-
+def load_photos(limit: int = 6) -> dict:
+    base_dir = Path(__file__).parent
+    photos_dir = base_dir / "photos"
     allowed_ext = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
-    files = sorted(
-        [p for p in photos_dir.iterdir() if p.is_file() and p.suffix.lower() in allowed_ext],
-        key=lambda p: p.name.lower(),
-    )[:limit]
+    skip_names = {"readme.md", "requirements.txt", "app.py"}
+
+    if photos_dir.exists() and photos_dir.is_dir():
+        files = sorted(
+            [p for p in photos_dir.iterdir() if p.is_file() and p.suffix.lower() in allowed_ext],
+            key=lambda p: p.name.lower(),
+        )[:limit]
+    else:
+        files = sorted(
+            [
+                p for p in base_dir.iterdir()
+                if p.is_file() and p.suffix.lower() in allowed_ext and p.name.lower() not in skip_names
+            ],
+            key=lambda p: p.name.lower(),
+        )[:limit]
 
     result = {}
     for idx, file_path in enumerate(files):
@@ -48,82 +55,102 @@ def load_photos_from_folder(folder_name: str = "photos", limit: int = 6) -> dict
     return result
 
 
-PRELOADED_PHOTOS = load_photos_from_folder("photos", limit=6)
-PRELOADED_PHOTOS_JSON = json.dumps(PRELOADED_PHOTOS)
+PRELOADED_PHOTOS_JSON = json.dumps(load_photos(limit=6))
 
-# Read your uploaded HTML if present in the same repo, otherwise use the embedded copy below
 html_path = Path(__file__).parent / "Happy 25th Birthday Taniya (1).html"
-
 if html_path.exists():
     HTML_APP = html_path.read_text(encoding="utf-8")
+    inject = (
+        f"<script>try{{const sp={PRELOADED_PHOTOS_JSON};"
+        f"const cur=JSON.parse(localStorage.getItem('taniya_25_memories_v1')||'{{}}');"
+        f"localStorage.setItem('taniya_25_memories_v1',JSON.stringify(Object.assign({{}},sp,cur)));}}catch(e){{}}</script>"
+    )
+    HTML_APP = HTML_APP.replace("</head>", inject + "</head>", 1)
 else:
-    HTML_APP = r"""<!DOCTYPE html>
+    HTML_APP = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy 25th Birthday Taniya ❤️</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: { extend: { fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['"Poppins"', 'system-ui', 'sans-serif'] } } }
-    };
-  </script>
-  <style>
-    :root { --bg-deep:#12060e; --bg-wine:#250b1c; --rose-gold:#f4c2c2; --champagne:#ffd89b; --glass-border:rgba(244,194,194,0.24); }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html,body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:linear-gradient(155deg,#12060e 0%,#1d0815 45%,#250b1c 75%,#12060e 100%); color:#fff6f7; font-family:'Poppins',system-ui,sans-serif; user-select:none; }
-    #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
-    .orb { position:fixed; border-radius:999px; filter:blur(85px); opacity:0.34; pointer-events:none; z-index:0; animation:orbDrift 13s ease-in-out infinite alternate; }
-    .orb-1 { width:320px; height:320px; background:#9f1239; top:-80px; left:-60px; }
-    .orb-2 { width:290px; height:290px; background:#701a75; bottom:-75px; right:-55px; animation-delay:-4s; }
-    .orb-3 { width:220px; height:220px; background:#b45309; top:45%; left:50%; transform:translate(-50%,-50%); opacity:0.16; }
-    @keyframes orbDrift { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(24px,-20px) scale(1.1);} }
-    .app-shell { position:relative; z-index:10; width:100vw; height:100dvh; display:flex; align-items:center; justify-content:center; }
-    .stage-container { position:relative; width:100%; height:100%; max-width:460px; overflow:hidden; display:flex; flex-direction:column; }
-    .glass-card { background:linear-gradient(145deg,rgba(255,240,245,0.09),rgba(255,220,232,0.04)); border:1px solid var(--glass-border); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); border-radius:28px; box-shadow:0 24px 60px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.18); }
-    .shimmer-gold { background:linear-gradient(110deg,#f4c2c2 0%,#ffd89b 30%,#ffffff 50%,#f4c2c2 72%,#ffd89b 100%); background-size:220% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmerFlow 4.5s linear infinite; }
-    @keyframes shimmerFlow { 0%{background-position:0% center;} 100%{background-position:220% center;} }
-    .btn-rose { background:linear-gradient(135deg,#be123c 0%,#e11d48 45%,#d97706 100%); background-size:180% 180%; color:#fff; box-shadow:0 12px 28px rgba(225,29,72,0.38),inset 0 1px 0 rgba(255,255,255,0.35); transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1); }
-    .btn-rose:active { transform:scale(0.95); }
-    .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:68px 20px 24px; opacity:0; visibility:hidden; transform:translateY(22px) scale(0.96); transition:opacity 0.55s ease,transform 0.6s cubic-bezier(0.22,1,0.36,1),visibility 0.55s; overflow-y:auto; }
-    .scene.active { opacity:1; visibility:visible; transform:translateY(0) scale(1); }
-    @keyframes floatSoft { 0%,100%{transform:translateY(0) rotate(-1deg);} 50%{transform:translateY(-9px) rotate(1.5deg);} }
-    .float-soft { animation:floatSoft 3.6s ease-in-out infinite; }
-    @keyframes heartbeat { 0%,100%{transform:scale(1);} 14%{transform:scale(1.13);} 28%{transform:scale(1);} 42%{transform:scale(1.1);} 70%{transform:scale(1);} }
-    .heartbeat { animation:heartbeat 1.8s ease-in-out infinite; }
-    @keyframes cardShake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-10px) rotate(-1deg);} 30%{transform:translateX(10px) rotate(1deg);} 45%{transform:translateX(-8px);} 60%{transform:translateX(8px);} }
-    .shake-card { animation:cardShake 0.48s ease; }
-    @keyframes cuteBurst { 0%{opacity:0;transform:translate(-50%,0) scale(0.4);} 20%{opacity:1;transform:translate(calc(-50% + var(--tx,0px)),-26px) scale(1.25) rotate(var(--rot,12deg));} 100%{opacity:0;transform:translate(calc(-50% + var(--tx,0px)*1.6),-110px) scale(0.85);} }
-    .cute-emoji { position:absolute; left:50%; top:45%; font-size:1.85rem; pointer-events:none; z-index:60; animation:cuteBurst 1.4s ease forwards; }
-    @keyframes clapFloat { 0%{opacity:0;transform:translate(-50%,24px) scale(0.5);} 20%{opacity:1;transform:translate(calc(-50% + var(--tx,0px)),-30px) scale(1.25);} 100%{opacity:0;transform:translate(calc(-50% + var(--tx,0px)*1.35),-270px) scale(0.95);} }
-    .clap-emoji { position:fixed; bottom:70px; left:50%; font-size:2.1rem; pointer-events:none; z-index:50; animation:clapFloat 2.4s ease-out forwards; }
-    .flip-card { perspective:900px; cursor:pointer; }
-    .flip-inner { position:relative; width:100%; height:112px; transition:transform 0.65s cubic-bezier(0.22,1,0.36,1); transform-style:preserve-3d; }
-    .flip-card.flipped .flip-inner { transform:rotateY(180deg); }
-    .flip-front,.flip-back { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; text-align:center; }
-    .flip-front { background:linear-gradient(145deg,rgba(244,194,194,0.14),rgba(255,216,155,0.06)); border:1px solid rgba(244,194,194,0.25); }
-    .flip-back { transform:rotateY(180deg); background:linear-gradient(145deg,rgba(190,18,60,0.42),rgba(112,26,117,0.42)); border:1px solid rgba(255,216,155,0.38); }
-    @keyframes balloonBob { 0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-12px) rotate(2deg);} }
-    .balloon-btn { animation:balloonBob var(--dur,3s) ease-in-out var(--delay,0s) infinite; }
-    .balloon-btn.popped { pointer-events:none; animation:none; }
-    @keyframes flameFlicker { 0%,100%{transform:scaleX(1) scaleY(1) rotate(-2deg);opacity:1;} 50%{transform:scaleX(0.84) scaleY(1.16) rotate(3deg);opacity:0.9;} }
-    .candle-flame { transform-origin:bottom center; animation:flameFlicker 0.2s ease-in-out infinite alternate; transition:opacity 0.35s,transform 0.35s; }
-    .candle-flame.out { opacity:0 !important; transform:scale(0) translateY(-10px) !important; }
-    .cake-glow-aura { position:absolute; top:4px; left:50%; width:170px; height:68px; transform:translateX(-50%); border-radius:999px; background:radial-gradient(circle,rgba(255,216,155,0.48) 0%,rgba(251,146,60,0.16) 45%,transparent 72%); pointer-events:none; transition:opacity 0.6s ease; }
-    .cake-glow-aura.off { opacity:0; }
-    @keyframes smokeDrift { 0%{opacity:0;transform:translate(0,0) scale(0.5);} 25%{opacity:0.75;} 100%{opacity:0;transform:translate(12px,-46px) scale(2);} }
-    .smoke-puff { position:absolute; top:-12px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:999px; background:radial-gradient(circle,rgba(241,245,249,0.85),rgba(148,163,184,0.05) 70%); opacity:0; pointer-events:none; }
-    .smoke-puff.rise { animation:smokeDrift 1.6s ease-out forwards; }
-    .cake-half { transition:transform 0.9s cubic-bezier(0.22,1,0.36,1); }
-    .cake-sliced .cake-left { transform:translateX(-48px) rotate(-5deg); }
-    .cake-sliced .cake-right { transform:translateX(48px) rotate(5deg); }
-    .knife-wrap { position:absolute; top:-34px; left:50%; width:22px; height:130px; transform:translate(-50%,-18px) rotate(-20deg); opacity:0; pointer-events:none; z-index:25; transition:opacity 0.35s,transform 0.85s cubic-bezier(0.22,1,0.36,1); }
-    .knife-wrap.ready { opacity:1; }
-    .knife-wrap.slicing { opacity:1; transform:translate(-50%,145px) rotate(-2deg); }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy 25th Birthday Taniya ❤️</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html,body {{ margin:0; padding:0; min-height:100vh; background:#190713; color:#fff6f7; font-family:sans-serif; }}
+  .card {{ max-width:440px; margin:24px auto; padding:20px; border-radius:24px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,200,220,0.25); }}
+  .btn {{ width:100%; padding:12px; border:0; border-radius:14px; background:#e11d48; color:#fff; font-weight:700; cursor:pointer; margin-top:10px; }}
+  img.mem {{ width:100%; height:260px; object-fit:cover; border-radius:16px; }}
+</style>
+</head>
+<body>
+<div class="card" id="lockBox">
+  <h2 style="text-align:center;">4 January • Taniya (25)</h2>
+  <input id="pw" type="password" placeholder="Enter password..." style="width:100%;padding:12px;border-radius:12px;border:1px solid #f4c2c2;background:#12060e;color:#fff;text-align:center;" />
+  <button class="btn" onclick="unlock()">Unlock ❤️</button>
+  <p id="err" style="text-align:center;color:#fda4af;min-height:20px;"></p>
+</div>
+<div class="card" id="appBox" style="display:none;">
+  <h2 style="text-align:center;">Memories ❤️</h2>
+  <div id="memView"></div>
+  <div style="display:flex;gap:10px;margin-top:10px;">
+    <button class="btn" onclick="prevM()">← Prev</button>
+    <button class="btn" onclick="nextM()">Next →</button>
+  </div>
+  <button class="btn" onclick="cutCake()">🎂 Cut Cake & Taliyan</button>
+  <div id="clapMsg" style="display:none;text-align:center;margin-top:12px;color:#ffd89b;font-weight:700;">Yayyy! Happy 25th Birthday Taniya! 👏🎉❤️</div>
+  <pre id="letter" style="white-space:pre-wrap;margin-top:14px;font-size:13px;line-height:1.6;"></pre>
+</div>
+<script>
+const PHOTOS = {PRELOADED_PHOTOS_JSON};
+const KEYS = Object.keys(PHOTOS);
+let idx = 0;
+const MSG = `❤️🌹 Happy Birthday Meri Mohabbat, Meri Jaan! ❤️
+
+Tum sirf meri wife nahi, meri zindagi ki sab se khoobsurat dua, mere dil ka sukoon aur meri har khushi ki wajah ho. ❤️
+
+Meri bas itni si khwahish hai ke tumhari zindagi ka har din meri mohabbat se roshan rahe. Main har janam mein tumhein hi apni humsafar banana chahunga. 🥹❤️
+
+Tumhari muskurahat meri duniya hai, tumhara saath meri jannat aur tumhari mohabbat meri sab se qeemti daulat hai.
+
+I LOVE YOU BEYOND WORDS, MERI JAAN! ❤️😘
+
+Aaj tumhara birthday hai, lekin gift mujhe mila hai — woh gift tum ho, jo meri zindagi mein ho. 💋
+
+Hamesha meri rehna, kyun ke mera dil sirf tumhara hai. ❤️♾️`;
+function unlock() {{
+  const v = (document.getElementById('pw').value || '').trim().toLowerCase();
+  if (v === 'skijan') {{
+    document.getElementById('lockBox').style.display = 'none';
+    document.getElementById('appBox').style.display = 'block';
+    document.getElementById('letter').textContent = MSG;
+    renderM();
+  }} else {{
+    document.getElementById('err').textContent = 'Oops Taniya! Ye galat hai 🥺 Phir se koshish karo! 💕';
+  }}
+}}
+function renderM() {{
+  const el = document.getElementById('memView');
+  if (!KEYS.length) {{ el.innerHTML = '<p style="text-align:center;">No photos found</p>'; return; }}
+  const k = KEYS[((idx % KEYS.length) + KEYS.length) % KEYS.length];
+  el.innerHTML = '<img class="mem" src="' + PHOTOS[k] + '" /><p style="text-align:center;margin-top:8px;">Photo ' + (idx + 1) + ' / ' + KEYS.length + '</p>';
+}}
+function prevM() {{ idx = (idx - 1 + KEYS.length) % KEYS.length; renderM(); }}
+function nextM() {{ idx = (idx + 1) % KEYS.length; renderM(); }}
+function cutCake() {{
+  document.getElementById('clapMsg').style.display = 'block';
+  try {{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2.5, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI) * 0.4;
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
+  }} catch (e) {{}}
+}}
+</script>
+</body>
+</html>"""
+
+components.html(HTML_APP, height=900, scrolling=True)
+form:translate(-50%,145px) rotate(-2deg); }
     .slice-seam { position:absolute; top:48px; left:50%; width:3px; height:0; transform:translateX(-50%); border-radius:999px; background:linear-gradient(to bottom,#fef3c7,#ffd89b,#be123c); z-index:18; transition:height 0.82s; }
     .cake-sliced .slice-seam { height:154px; }
     .slice-reveal { position:absolute; bottom:8px; left:50%; width:72px; height:100px; transform:translate(-50%,10px) scale(0.7); opacity:0; pointer-events:none; z-index:20; transition:transform 0.85s,opacity 0.55s; }
