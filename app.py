@@ -7,7 +7,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Happy 25th Birthday Taniya ❤️",
+    page_title="Happy 25th Birthday Taniya",
     page_icon="🎂",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -56,13 +56,13 @@ def load_photos(limit: int = 6) -> dict:
 
 
 FINAL_MESSAGE = (
-    "❤️🌹 Happy Birthday Meri Mohabbat, Meri Jaan! ❤️\n\n"
-    "Tum sirf meri wife nahi, meri zindagi ki sab se khoobsurat dua, mere dil ka sukoon aur meri har khushi ki wajah ho. ❤️\n\n"
-    "Meri bas itni si khwahish hai ke tumhari zindagi ka har din meri mohabbat se roshan rahe. Main har janam mein tumhein hi apni humsafar banana chahunga. 🥹❤️\n\n"
+    "Happy Birthday Meri Mohabbat, Meri Jaan!\n\n"
+    "Tum sirf meri wife nahi, meri zindagi ki sab se khoobsurat dua, mere dil ka sukoon aur meri har khushi ki wajah ho.\n\n"
+    "Meri bas itni si khwahish hai ke tumhari zindagi ka har din meri mohabbat se roshan rahe. Main har janam mein tumhein hi apni humsafar banana chahunga.\n\n"
     "Tumhari muskurahat meri duniya hai, tumhara saath meri jannat aur tumhari mohabbat meri sab se qeemti daulat hai.\n\n"
-    "I LOVE YOU BEYOND WORDS, MERI JAAN! ❤️😘\n\n"
-    "Aaj tumhara birthday hai, lekin gift mujhe mila hai — woh gift tum ho, jo meri zindagi mein ho. 💋\n\n"
-    "Hamesha meri rehna, kyun ke mera dil sirf tumhara hai. ❤️♾️"
+    "I LOVE YOU BEYOND WORDS, MERI JAAN!\n\n"
+    "Aaj tumhara birthday hai, lekin gift mujhe mila hai - woh gift tum ho, jo meri zindagi mein ho.\n\n"
+    "Hamesha meri rehna, kyun ke mera dil sirf tumhara hai."
 )
 
 PRELOADED_PHOTOS_JSON = json.dumps(load_photos(limit=6))
@@ -73,7 +73,7 @@ HTML_APP = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Happy 25th Birthday Taniya ❤️</title>
+<title>Happy 25th Birthday Taniya</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,43 +109,47 @@ HTML_APP = r"""<!DOCTYPE html>
   .flame.out { opacity: 0; transform: scale(0); transition: 0.35s; }
   .cake-cut .cake-l { transform: translateX(-34px) rotate(-4deg); transition: 0.75s; }
   .cake-cut .cake-r { transform: translateX(34px) rotate(4deg); transition: 0.75s; }
+  @keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-9px); }
+    50% { transform: translateX(9px); }
+    75% { transform: translateX(-5px); }
+  }
+  .shake { animation: cardShake 0.42s ease; }
 </style>
 </head>
 <body class="p-4">
   <div class="max-w-md mx-auto space-y-4">
     <div class="flex items-center justify-between">
       <span class="px-3 py-1 rounded-full text-xs bg-black/35 border border-rose-200/20 text-[#ffd89b]">4 Jan • Taniya (25)</span>
-      <button id="soundBtn" type="button" class="px-3 py-1 rounded-full text-xs bg-black/35 border border-rose-200/20 text-white">🔊 Sound</button>
+      <button id="soundBtn" type="button" class="px-3 py-1 rounded-full text-xs bg-black/35 border border-rose-200/20 text-white">Sound ON</button>
     </div>
 
-    <!-- LOCK -->
     <section id="sec-lock" class="scene active glass-card p-6 text-center space-y-4">
       <div class="text-5xl">🔐</div>
       <h1 class="font-serif text-2xl font-bold text-[#ffd89b]">Enter Secret Code</h1>
-      <p class="text-xs text-rose-100/75">Hint: Special Name 💕</p>
+      <p class="text-xs text-rose-100/75">Hint: Special Name</p>
       <form id="lockForm" class="space-y-3">
         <div class="relative">
           <input id="passInput" type="password" placeholder="Type password..." class="w-full py-3 px-4 pr-11 rounded-2xl bg-black/45 border border-rose-200/30 text-white text-center outline-none" />
           <button id="eyeBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg">👁️</button>
         </div>
         <p id="lockErr" class="text-xs text-rose-200 min-h-[20px]"></p>
-        <button type="submit" class="btn-rose w-full py-3 rounded-2xl text-sm">Unlock Surprise ❤️</button>
+        <button type="submit" class="btn-rose w-full py-3 rounded-2xl text-sm">Unlock Surprise</button>
       </form>
     </section>
 
-    <!-- MAIN -->
     <section id="sec-main" class="scene space-y-4">
-      <!-- Memories -->
       <div class="glass-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Memories 📸</h2>
+          <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Memories</h2>
           <span id="memCount" class="text-xs text-rose-100/80">1 / 6</span>
         </div>
         <div id="memFrame" class="h-60 rounded-2xl overflow-hidden bg-black/40 border border-rose-200/20 flex items-center justify-center"></div>
         <p id="memCaption" class="text-center text-xs text-rose-100/85"></p>
         <div class="grid grid-cols-2 gap-2">
-          <button id="prevBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">← Prev</button>
-          <button id="nextBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">Next →</button>
+          <button id="prevBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">Prev</button>
+          <button id="nextBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">Next</button>
         </div>
         <label class="block w-full py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-200/35 text-center text-xs font-semibold text-[#ffd89b] cursor-pointer">
           Upload Photos (One Tap)
@@ -153,16 +157,14 @@ HTML_APP = r"""<!DOCTYPE html>
         </label>
       </div>
 
-      <!-- Balloons -->
       <div class="glass-card p-4 space-y-3 text-center">
-        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 1: Pop Balloons 🎈</h2>
+        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 1: Pop Balloons</h2>
         <div id="balloonGrid" class="grid grid-cols-3 gap-2"></div>
         <p id="balloonStatus" class="text-xs text-rose-100/80">0 / 6 popped</p>
       </div>
 
-      <!-- Cake Cutting -->
       <div class="glass-card p-4 space-y-3 text-center">
-        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 2: Cake Cutting 🎂</h2>
+        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 2: Cake Cutting</h2>
         <div id="cakeWrap" class="relative w-64 h-56 mx-auto flex items-end justify-center overflow-hidden">
           <div id="knife" class="knife-box text-4xl">🔪</div>
           <div class="cake-l w-1/2 flex flex-col items-end pr-0.5">
@@ -186,15 +188,14 @@ HTML_APP = r"""<!DOCTYPE html>
           Yayyy! Happy 25th Birthday Taniya! 👏🎉❤️
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button id="blowBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Blow Candles 💨</button>
-          <button id="cutBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Cut Cake + Taliyan 🔪</button>
+          <button id="blowBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Blow Candles</button>
+          <button id="cutBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Cut Cake + Taliyan</button>
         </div>
       </div>
 
-      <!-- Final Gift & Letter -->
       <div class="glass-card p-4 space-y-3 text-center">
-        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 3: Final Gift 🎁</h2>
-        <button id="giftBtn" type="button" class="btn-rose px-6 py-3 rounded-2xl text-sm">Open Birthday Letter 💌</button>
+        <h2 class="font-serif text-xl font-bold text-[#ffd89b]">Step 3: Final Gift</h2>
+        <button id="giftBtn" type="button" class="btn-rose px-6 py-3 rounded-2xl text-sm">Open Birthday Letter</button>
         <div id="letterBox" class="hidden text-left whitespace-pre-line text-xs leading-relaxed p-4 rounded-2xl bg-black/40 border border-rose-200/20"></div>
       </div>
     </section>
@@ -204,6 +205,180 @@ HTML_APP = r"""<!DOCTYPE html>
 (function () {
   const SERVER_PHOTOS = __PRELOADED_PHOTOS_JSON__;
   const FINAL_MESSAGE = __FINAL_MESSAGE_JSON__;
+  const STORAGE_KEY = "taniya_25_memories_v1";
+  const CAPTIONS = [
+    "Haathon Mein Haath",
+    "Humara Dil, Ek Jaan",
+    "Khoobsurat Mulaqat",
+    "Sukoon-e-Zindagi",
+    "Choodiyan & Mehndi",
+    "Mera Sahara, Meri Jaan"
+  ];
+
+  let muted = false;
+  let audioCtx = null;
+  function getAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) audioCtx = new C();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    return audioCtx;
+  }
+  function playApplause() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      for (let i = 0; i < 45; i++) {
+        const off = Math.random() * 3.2;
+        const len = Math.floor(ctx.sampleRate * 0.08);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.8);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const f = ctx.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.setValueAtTime(1000 + Math.random() * 1400, ctx.currentTime + off);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.11, ctx.currentTime + off);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + off + 0.08);
+        src.connect(f); f.connect(g); g.connect(ctx.destination);
+        src.start(ctx.currentTime + off);
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById("soundBtn").addEventListener("click", function () {
+    muted = !muted;
+    document.getElementById("soundBtn").textContent = muted ? "Sound OFF" : "Sound ON";
+  });
+
+  const passInput = document.getElementById("passInput");
+  const lockCard = document.getElementById("sec-lock");
+  document.getElementById("eyeBtn").addEventListener("click", function () {
+    passInput.type = passInput.type === "password" ? "text" : "password";
+  });
+  document.getElementById("lockForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const val = (passInput.value || "").trim().toLowerCase();
+    if (val === "skijan") {
+      lockCard.classList.remove("active");
+      document.getElementById("sec-main").classList.add("active");
+      renderMem();
+      buildBalloons();
+    } else {
+      document.getElementById("lockErr").textContent = "Oops Taniya! Ye galat hai. Phir se koshish karo!";
+      lockCard.classList.remove("shake");
+      void lockCard.offsetWidth;
+      lockCard.classList.add("shake");
+    }
+  });
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+  let photos = Object.assign({}, SERVER_PHOTOS, saved);
+  let memIdx = 0;
+
+  function renderMem() {
+    const keys = Object.keys(photos);
+    const frame = document.getElementById("memFrame");
+    if (!keys.length) {
+      frame.innerHTML = '<div class="text-xs text-rose-100/70 p-4 text-center">No photos loaded yet</div>';
+      document.getElementById("memCount").textContent = "0 / 0";
+      document.getElementById("memCaption").textContent = CAPTIONS[0];
+      return;
+    }
+    const k = keys[((memIdx % keys.length) + keys.length) % keys.length];
+    frame.innerHTML = '<img src="' + photos[k] + '" class="w-full h-full object-cover" />';
+    document.getElementById("memCount").textContent = ((memIdx % keys.length) + 1) + " / " + keys.length;
+    document.getElementById("memCaption").textContent = CAPTIONS[memIdx % CAPTIONS.length];
+  }
+  document.getElementById("prevBtn").addEventListener("click", function () { memIdx--; renderMem(); });
+  document.getElementById("nextBtn").addEventListener("click", function () { memIdx++; renderMem(); });
+  document.getElementById("uploadInput").addEventListener("change", function (e) {
+    const files = e.target.files ? Array.from(e.target.files).slice(0, 6) : [];
+    if (!files.length) return;
+    let done = 0;
+    const nextPhotos = {};
+    files.forEach(function (f, i) {
+      const r = new FileReader();
+      r.onload = function () {
+        nextPhotos[String(i)] = r.result;
+        done += 1;
+        if (done === files.length) {
+          photos = Object.assign({}, photos, nextPhotos);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(photos)); } catch (err) {}
+          memIdx = 0;
+          renderMem();
+        }
+      };
+      r.readAsDataURL(f);
+    });
+  });
+
+  function buildBalloons() {
+    const grid = document.getElementById("balloonGrid");
+    grid.innerHTML = "";
+    const words = ["H", "A", "P", "P", "Y", "25"];
+    let popped = 0;
+    words.forEach(function (w) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "py-5 rounded-2xl bg-rose-500/80 text-white font-bold text-lg";
+      b.textContent = "🎈";
+      b.addEventListener("click", function () {
+        if (b.dataset.popped) return;
+        b.dataset.popped = "1";
+        b.textContent = w;
+        b.className = "py-5 rounded-2xl bg-amber-400/20 border border-[#ffd89b]/50 text-[#ffd89b] font-bold text-lg";
+        popped += 1;
+        document.getElementById("balloonStatus").textContent = popped + " / 6 popped";
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  document.getElementById("blowBtn").addEventListener("click", function () {
+    document.querySelectorAll(".flame").forEach(function (el) { el.classList.add("out"); });
+    document.getElementById("knife").classList.add("ready");
+  });
+  document.getElementById("cutBtn").addEventListener("click", function () {
+    document.querySelectorAll(".flame").forEach(function (el) { el.classList.add("out"); });
+    document.getElementById("knife").classList.add("ready", "slice");
+    setTimeout(function () {
+      document.getElementById("cakeWrap").classList.add("cake-cut");
+      document.getElementById("clapBanner").classList.remove("hidden");
+      playApplause();
+    }, 500);
+  });
+
+  let typed = false;
+  document.getElementById("giftBtn").addEventListener("click", function () {
+    const box = document.getElementById("letterBox");
+    box.classList.remove("hidden");
+    if (typed) return;
+    typed = true;
+    box.textContent = "";
+    let i = 0;
+    const t = setInterval(function () {
+      box.textContent += FINAL_MESSAGE.charAt(i);
+      i += 1;
+      if (i >= FINAL_MESSAGE.length) clearInterval(t);
+    }, 22);
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
+HTML_APP = HTML_APP.replace("__PRELOADED_PHOTOS_JSON__", PRELOADED_PHOTOS_JSON)
+HTML_APP = HTML_APP.replace("__FINAL_MESSAGE_JSON__", FINAL_MESSAGE_JSON)
+
+components.html(HTML_APP, height=960, scrolling=True)
+AGE = __FINAL_MESSAGE_JSON__;
   const STORAGE_KEY = "taniya_25_memories_v1";
   const CAPTIONS = [
     "Haathon Mein Haath ❤️",
