@@ -2,6 +2,7 @@ import base64
 import json
 import mimetypes
 from pathlib import Path
+
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -14,12 +15,12 @@ st.set_page_config(
 
 st.markdown(
     """
-<style>
-#MainMenu, header, footer, .stDeployButton { display: none !important; }
-.block-container { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-iframe { border: none !important; width: 100vw !important; height: 100vh !important; }
-</style>
-""",
+    <style>
+        #MainMenu, header, footer, .stDeployButton { display: none !important; }
+        .block-container { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+        iframe { border: none !important; width: 100vw !important; height: 100vh !important; }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -44,180 +45,52 @@ def load_photos(limit: int = 6) -> dict:
             key=lambda p: p.name.lower(),
         )[:limit]
 
-    out = {}
-    for i, fp in enumerate(files):
-        mime, _ = mimetypes.guess_type(str(fp))
+    photos = {}
+    for idx, file_path in enumerate(files):
+        mime, _ = mimetypes.guess_type(str(file_path))
         mime = mime or "image/jpeg"
-        b64 = base64.b64encode(fp.read_bytes()).decode("utf-8")
-        out[str(i)] = f"data:{mime};base64,{b64}"
-    return out
+        encoded = base64.b64encode(file_path.read_bytes()).decode("utf-8")
+        photos[str(idx)] = f"data:{mime};base64,{encoded}"
+    return photos
 
 
-FINAL_MESSAGE = (
-    "Happy Birthday Meri Mohabbat, Meri Jaan!\n\n"
-    "Tum sirf meri wife nahi, meri zindagi ki sab se khoobsurat dua, mere dil ka sukoon aur meri har khushi ki wajah ho.\n\n"
-    "Meri bas itni si khwahish hai ke tumhari zindagi ka har din meri mohabbat se roshan rahe. Main har janam mein tumhein hi apni humsafar banana chahunga.\n\n"
-    "Tumhari muskurahat meri duniya hai, tumhara saath meri jannat aur tumhari mohabbat meri sab se qeemti daulat hai.\n\n"
-    "I LOVE YOU BEYOND WORDS, MERI JAAN!\n\n"
-    "Aaj tumhara birthday hai, lekin gift mujhe mila hai - woh gift tum ho, jo meri zindagi mein ho.\n\n"
-    "Hamesha meri rehna, kyun ke mera dil sirf tumhara hai."
+def find_html_file() -> Path:
+    base_dir = Path(__file__).parent
+    candidates = [
+        base_dir / "index.html",
+        base_dir / "Happy 25th Birthday Taniya (1).html",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    html_files = sorted(base_dir.glob("*.html"))
+    if html_files:
+        return html_files[0]
+    raise FileNotFoundError("No HTML file found in the repository root.")
+
+
+html_path = find_html_file()
+html_content = html_path.read_text(encoding="utf-8")
+
+photos_json = json.dumps(load_photos(limit=6))
+inject_script = (
+    "<script>"
+    f"window.__SERVER_PHOTOS__ = {photos_json};"
+    "try{"
+    "const cur = JSON.parse(localStorage.getItem('taniya_25_memories_v1') || '{}');"
+    "const merged = Object.assign({}, window.__SERVER_PHOTOS__, cur);"
+    "localStorage.setItem('taniya_25_memories_v1', JSON.stringify(merged));"
+    "}catch(e){}"
+    "</script>"
 )
 
-PHOTOS_JSON = json.dumps(load_photos(6))
-MSG_JSON = json.dumps(FINAL_MESSAGE)
+if "</head>" in html_content:
+    html_content = html_content.replace("</head>", inject_script + "</head>", 1)
+else:
+    html_content = inject_script + html_content
 
-HTML_PAGE = r"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Happy 25th Birthday Taniya</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-html, body {
-  margin: 0; padding: 0; width: 100%; min-height: 100%; overflow-x: hidden;
-  background: linear-gradient(155deg, #12060e 0%, #1d0815 45%, #250b1c 75%, #12060e 100%);
-  color: #fff6f7; font-family: system-ui, -apple-system, sans-serif;
-}
-.glass {
-  background: rgba(255, 240, 245, 0.08);
-  border: 1px solid rgba(244, 194, 194, 0.24);
-  border-radius: 24px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
-}
-.btn-rose {
-  background: linear-gradient(135deg, #be123c, #e11d48 55%, #d97706);
-  color: #fff; font-weight: 600; border: 0; cursor: pointer;
-}
-.scene { display: none; }
-.scene.active { display: block; }
-.knife {
-  position: absolute; top: -24px; left: 50%;
-  transform: translate(-50%, 0) rotate(-18deg);
-  transition: transform 0.7s ease, opacity 0.3s ease;
-  opacity: 0; pointer-events: none; z-index: 20;
-}
-.knife.ready { opacity: 1; }
-.knife.slice { opacity: 1; transform: translate(-50%, 135px) rotate(-2deg); }
-.flame.out { opacity: 0; transform: scale(0); transition: 0.35s; }
-.cake-cut .cake-l { transform: translateX(-30px) rotate(-4deg); transition: 0.7s; }
-.cake-cut .cake-r { transform: translateX(30px) rotate(4deg); transition: 0.7s; }
-@keyframes shake {
-  0%,100% { transform: translateX(0); }
-  25% { transform: translateX(-8px); }
-  50% { transform: translateX(8px); }
-  75% { transform: translateX(-4px); }
-}
-.shake { animation: shake 0.4s ease; }
-</style>
-</head>
-<body class="p-4">
-<div class="max-w-md mx-auto space-y-4">
-  <div class="flex items-center justify-between">
-    <span class="px-3 py-1 rounded-full text-xs bg-black/35 border border-rose-200/20 text-[#ffd89b]">4 Jan • Taniya (25)</span>
-    <button id="soundBtn" type="button" class="px-3 py-1 rounded-full text-xs bg-black/35 border border-rose-200/20 text-white">Sound ON</button>
-  </div>
-
-  <section id="sec-lock" class="scene active glass p-6 text-center space-y-4">
-    <div class="text-5xl">🔐</div>
-    <h1 class="text-2xl font-bold text-[#ffd89b]">Enter Secret Code</h1>
-    <p class="text-xs text-rose-100/75">Hint: Special Name</p>
-    <form id="lockForm" class="space-y-3">
-      <div class="relative">
-        <input id="passInput" type="password" placeholder="Type password..." class="w-full py-3 px-4 pr-11 rounded-2xl bg-black/45 border border-rose-200/30 text-white text-center outline-none" />
-        <button id="eyeBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg">👁️</button>
-      </div>
-      <p id="lockErr" class="text-xs text-rose-200 min-h-[20px]"></p>
-      <button type="submit" class="btn-rose w-full py-3 rounded-2xl text-sm">Unlock Surprise</button>
-    </form>
-  </section>
-
-  <section id="sec-main" class="scene space-y-4">
-    <div class="glass p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold text-[#ffd89b]">Memories</h2>
-        <span id="memCount" class="text-xs text-rose-100/80">0 / 0</span>
-      </div>
-      <div id="memFrame" class="h-60 rounded-2xl overflow-hidden bg-black/40 border border-rose-200/20 flex items-center justify-center"></div>
-      <p id="memCaption" class="text-center text-xs text-rose-100/85"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="prevBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">Prev</button>
-        <button id="nextBtn" type="button" class="py-2 rounded-xl bg-white/10 border border-rose-200/20 text-xs font-semibold">Next</button>
-      </div>
-      <label class="block w-full py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-200/35 text-center text-xs font-semibold text-[#ffd89b] cursor-pointer">
-        Upload Photos (One Tap)
-        <input id="uploadInput" type="file" accept="image/*" multiple class="hidden" />
-      </label>
-    </div>
-
-    <div class="glass p-4 space-y-3 text-center">
-      <h2 class="text-xl font-bold text-[#ffd89b]">Step 1: Pop Balloons</h2>
-      <div id="balloonGrid" class="grid grid-cols-3 gap-2"></div>
-      <p id="balloonStatus" class="text-xs text-rose-100/80">0 / 6 popped</p>
-    </div>
-
-    <div class="glass p-4 space-y-3 text-center">
-      <h2 class="text-xl font-bold text-[#ffd89b]">Step 2: Cake Cutting</h2>
-      <div id="cakeWrap" class="relative w-64 h-52 mx-auto flex items-end justify-center overflow-hidden">
-        <div id="knife" class="knife text-4xl">🔪</div>
-        <div class="cake-l w-1/2 flex flex-col items-end pr-0.5">
-          <div class="flex gap-3 mr-3 mb-1"><div class="flame text-lg">🕯️</div><div class="flame text-lg">🕯️</div></div>
-          <div class="w-24 h-12 rounded-tl-xl bg-rose-300 text-rose-950 font-bold text-xs flex items-center justify-end pr-2">TANI</div>
-          <div class="w-28 h-16 rounded-bl-2xl bg-rose-700 text-white font-bold text-xs flex items-center justify-end pr-2">25</div>
-        </div>
-        <div class="cake-r w-1/2 flex flex-col items-start pl-0.5">
-          <div class="flex gap-3 ml-3 mb-1"><div class="flame text-lg">🕯️</div><div class="flame text-lg">🕯️</div></div>
-          <div class="w-24 h-12 rounded-tr-xl bg-amber-200 text-rose-950 font-bold text-xs flex items-center justify-start pl-2">YA</div>
-          <div class="w-28 h-16 rounded-br-2xl bg-rose-900 text-[#ffd89b] font-bold text-xs flex items-center justify-start pl-2">4 JAN</div>
-        </div>
-      </div>
-      <div id="clapBanner" class="hidden py-2 px-3 rounded-xl bg-amber-400/20 border border-[#ffd89b]/40 text-xs font-semibold text-[#ffd89b]">
-        Yayyy! Happy 25th Birthday Taniya! 👏🎉❤️
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="blowBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Blow Candles</button>
-        <button id="cutBtn" type="button" class="btn-rose py-2.5 rounded-xl text-xs">Cut Cake + Taliyan</button>
-      </div>
-    </div>
-
-    <div class="glass p-4 space-y-3 text-center">
-      <h2 class="text-xl font-bold text-[#ffd89b]">Step 3: Final Gift</h2>
-      <button id="giftBtn" type="button" class="btn-rose px-6 py-3 rounded-2xl text-sm">Open Birthday Letter</button>
-      <div id="letterBox" class="hidden text-left whitespace-pre-line text-xs leading-relaxed p-4 rounded-2xl bg-black/40 border border-rose-200/20"></div>
-    </div>
-  </section>
-</div>
-
-<script>
-(function () {
-  const SERVER_PHOTOS = __PHOTOS_JSON__;
-  const FINAL_MESSAGE = __MSG_JSON__;
-  const STORAGE_KEY = "taniya_25_memories_v1";
-  const CAPTIONS = [
-    "Haathon Mein Haath", "Humara Dil, Ek Jaan", "Khoobsurat Mulaqat",
-    "Sukoon-e-Zindagi", "Choodiyan & Mehndi", "Mera Sahara, Meri Jaan"
-  ];
-
-  let muted = false, audioCtx = null;
-  function getAudio() {
-    if (muted) return null;
-    if (!audioCtx) {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (C) audioCtx = new C();
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-    return audioCtx;
-  }
-  function playApplause() {
-    const ctx = getAudio();
-    if (!ctx) return;
-    try {
-      for (let i = 0; i < 45; i++) {
-        const off = Math.random() * 3.2;
-        const len = Math.floor(ctx.sampleRate * 0.08);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.8);
+components.html(html_content, height=960, scrolling=True)
+w(1 - j / len, 1.8);
         const src = ctx.createBufferSource();
         src.buffer = buf;
         const f = ctx.createBiquadFilter();
